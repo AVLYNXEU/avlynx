@@ -78,7 +78,8 @@ def load_library(path):
     out = {'stamp': int(stamp), 'groups': groups}
     if isinstance(data.get('retired'), list):
         out['retired'] = [r for r in data['retired'] if isinstance(r, str)]
-    return out, len(groups), n
+    ng = sum(len(c['devs']) for g in groups if g['name'] == 'Generic' for c in g['cats'])
+    return out, len(groups), n, ng
 
 
 def main():
@@ -107,9 +108,9 @@ def main():
         src = put(src, 'COMPANY', "''", js(text(a.company, '--company', 120)))
         report.append('company: ' + a.company.strip())
     if a.library:
-        lib, ng, nd = load_library(a.library)
+        lib, ng, nd, ngen = load_library(a.library)
         src = put(src, 'BAKED_LIBRARY', 'null', js(lib))
-        report.append('library: %d groups, %d devices' % (ng, nd))
+        report.append('library: %d groups, %d devices' % (ng, nd) + (', %d of them in Generic' % ngen if ngen else ''))
     if a.accent:
         if not re.fullmatch(r'#[0-9a-fA-F]{6}', a.accent):
             fail('--accent must be a colour like #0e6e7a.')
@@ -124,7 +125,7 @@ def main():
         report.append('hidden: ' + ', '.join(hide))
 
     out = pathlib.Path(a.output)
-    out.write_text(src, encoding='utf-8')
+    out.write_bytes(src.encode('utf-8'))  # bytes, so the printed checksum matches the file on every system
     print(out.name, hashlib.sha256(src.encode('utf-8')).hexdigest())
     for r in report:
         print('  ' + r)

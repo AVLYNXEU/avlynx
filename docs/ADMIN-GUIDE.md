@@ -94,7 +94,7 @@ Because each browser keeps its own data, users do not work in a shared database.
 6. Choose **New project**. If you added a library file, its groups are in the device list.
 7. Give the address to your users.
 
-> **Keep the address.** The browser ties stored projects and libraries to the address (protocol, host name and port). If AVLYNX moves to another address, every user starts with an empty browser storage there. They can only get their work back from saved project and library files.
+> **Keep the address.** The browser ties stored projects and libraries to the address (protocol, host name and port). If AVLYNX moves to another address, every user starts there with empty browser storage. They can only get their work back from saved project and library files.
 
 ### 5.2 Recommended server settings
 
@@ -193,7 +193,7 @@ Install **Web Station**, create the folder `web/avlynx` and upload the files. Op
 python3 -m http.server 8000
 ```
 
-Run this in the folder that holds the files. Colleagues in the same network open `http://<IP address>:8000`. Use this for tests only.
+Run this in the folder that holds the files. Colleagues in the same network open `http://<IP address>:8000`. Use this for tests only: it is a different address, so projects and libraries made there do not carry over to the real address.
 
 #### Not suitable
 
@@ -270,6 +270,8 @@ One person should maintain the company library. A small example library to start
 
 The two different names prevent a user's own export from replacing the company file by mistake.
 
+**Export as JSON writes the whole library of this browser**, including the Generic group and any groups of your own. The built-in generic devices in the file are ignored by AVLYNX. Your own groups, however, would reach every user, so maintain the company library in a browser profile that you use only for this, or delete personal groups before exporting.
+
 ![The library manager, unlocked, with a company group](images/admin-library-manager.png)
 
 *Figure 2: The library manager, unlocked*
@@ -336,7 +338,7 @@ The script prints the SHA-256 checksum of the new file and what it set:
 avlynx-example.html 3f2a…
   edition: Example Ltd edition
   company: Example Ltd
-  library: 1 groups, 6 devices
+  library: 2 groups, 137 devices, 130 of them in Generic
   accent: #2b4c9a
 ```
 
@@ -379,7 +381,9 @@ Repeat the build with the new release file and the same options. Keep the comman
 - Users who have AVLYNX open get the new version when they reload the page.
 - To go back, put the previous file in place again.
 
-**Checksums.** The release lists the SHA-256 checksum of the file in `SHA256SUMS.txt`. Calculate the checksum of the downloaded file and compare:
+**Checksums.** The release lists the SHA-256 checksum of the file in `SHA256SUMS.txt`. Download both files into the same folder, then let the system compare them, or calculate the checksum and compare it yourself:
+
+- macOS and Linux, automatic: `shasum -a 256 -c SHA256SUMS.txt` (shows `avlynx.html: OK`)
 
 - Windows: `certutil -hashfile avlynx.html SHA256`
 - macOS and Linux: `shasum -a 256 avlynx.html`
@@ -469,7 +473,7 @@ AVLYNX is published under the MIT licence. You may host it, use it commercially,
 - Automatic cable IDs are renumbered when a cable is deleted. To keep a cable ID fixed, enter it by hand.
 - The PDF supports Western European characters; others are replaced.
 - Favourites, like the user's library, are stored per browser and are not shared.
-- **Export as JSON** does not write the `retired` list. Add it by hand to the server file (Appendix A).
+- **Export as JSON** does not write the `retired` list. After each export, add it by hand to the new file before you upload it (Appendix A). Do not edit the file that is already on the server: its `stamp` stays the same, so users who already have it are not offered the change.
 
 ---
 

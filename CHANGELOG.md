@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1 – 12 December 2026
+
+**Fixes**
+- A library file exported with Manage library › Export as JSON also contains the Generic group. When such a file was offered as the company library (avlynx-library.json on the server, or built in with company-build.py), the generic devices were added to the users' libraries a second time, and again with every update. The built-in generic devices in such a file are now left out; generic devices that a company adds are still added once.
+- Generic devices that version 1.4.0 added a second time are removed from the users' libraries at the next start.
+- A company edition built on a newer release uses that release's generic devices, not older copies from the built-in library.
+- In a company edition, New project fills in the preset company name and accent colour when the current project has none or still uses the default colour.
+- company-build.py writes the file byte for byte, so the checksum it prints also matches the file on Windows.
+
 ## 1.4.0 – 27 November 2026
 
 **Find, check and new exports**

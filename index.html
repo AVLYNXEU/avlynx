@@ -994,7 +994,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 'use strict';
 if(!window.HTMLDialogElement||!window.PointerEvent){ document.body.style.padding='24px'; document.body.textContent='AVLYNX needs a current browser: Chrome, Edge or Firefox, or Safari 15.4 or newer.'; return; }
 // AVLYNX – created by Timo Schönmeier. Copyright (c) 2026 Timo Schönmeier.
-const APP=Object.freeze({name:'AVLYNX',author:'Timo Schönmeier',version:'1.4',year:2026});
+const APP=Object.freeze({name:'AVLYNX',author:'Timo Schönmeier',version:'1.4.1',year:2026});
 // Settings an organisation can set when it builds its own edition of this file.
 const EDITION=/*@EDITION@*/'';      // shown next to the version, for example "Example Ltd edition"
 const COMPANY=/*@COMPANY@*/'';      // company name pre-filled in new projects
@@ -1170,7 +1170,8 @@ const GENERIC=[
   {cat:'Power', name:'Power supply (4 outputs)', ports:[P('DC Out 1','out','power'),P('DC Out 2','out','power'),P('DC Out 3','out','power'),P('DC Out 4','out','power')]}
 ].map(d=>Object.assign(d,{brand:'Generic'}));
 function defaultLib(){
-  const lib=BAKED?cleanLib(JSON.parse(JSON.stringify(BAKED.groups))):[], put=(b,c,d)=>{ let g1=lib.find(x=>x.name===b); if(!g1) lib.push(g1={name:b,cats:[]}); let c1=g1.cats.find(x=>x.name===c); if(!c1) g1.cats.push(c1={name:c,devs:[]}); c1.devs.push(d); };
+  const lib=BAKED?cleanLib(JSON.parse(JSON.stringify(BAKED.groups))):[], gk=new Set(GENERIC.map(d=>d.model||d.name)); lib.forEach(g=>{ if(g.name==='Generic') g.cats.forEach(c=>{ c.devs=c.devs.filter(x=>!gk.has(x.model||x.name)); }); }); // copies of built-in generic devices in the built-in library are replaced by this release's versions
+  const put=(b,c,d)=>{ let g1=lib.find(x=>x.name===b); if(!g1) lib.push(g1={name:b,cats:[]}); if(g1.cats.some(c0=>c0.devs.some(x=>(x.model||x.name)===(d.model||d.name)))) return; let c1=g1.cats.find(x=>x.name===c); if(!c1) g1.cats.push(c1={name:c,devs:[]}); c1.devs.push(d); }; // a built-in device that the built-in library already has is not added twice
   const strip=d=>{ const o={name:d.name,ports:JSON.parse(JSON.stringify(d.ports)).map(retype)}; ['mfr','model','desc','status'].forEach(k=>{ if(d[k]) o[k]=d[k]; }); return o; };
   GENERIC.forEach(d=>put('Generic',d.cat,strip(d)));
   return lib;
@@ -2633,6 +2634,7 @@ function importDevices(arr,dg,dc,official){
   parsed.forEach(r=>{
     const gn=r.group||dg||'Imported', cn=r.category||dc||'Devices', key=r.d.model||r.d.name;
     let g1=state.lib.find(x=>x.name===gn); if(!g1) state.lib.push(g1={name:gn,cats:[]});
+    if(official&&gn==='Generic'&&(GENERIC.some(x=>(x.model||x.name)===key)||g1.cats.some(c=>c.devs.some(x=>(x.model||x.name)===key)))) return; // built-in generic devices in a library file are left as they are, not added twice
     let c1=g1.cats.find(x=>x.name===cn);
     let done=false;
     (official?brandCats():g1.cats.map(c=>[g1,c])).forEach(([g0,c])=>c.devs.forEach((x,j)=>{ if(done||(x.model||x.name)!==key) return; done=true;
@@ -3449,7 +3451,7 @@ function saveInBrowser(){
 $('pSave').addEventListener('click',()=>{ const en=saveInBrowser(); if(en){ pMsg(''); renderProjects(); toast('Saved “'+en.name+'” in this browser'); } });
 $('pFile').addEventListener('click',()=>{ saveFile(baseName()+'_'+stampName(true)+'.avlynx.json',JSON.stringify(projData(),null,1),'application/json'); markSaved(); pjStateText(); });
 $('pjName').addEventListener('input',()=>{ state.doc.project=$('pjName').value.slice(0,200); clearTimeout(pjNameTimer); pjNameTimer=setTimeout(()=>{ persist(); render(); pjStateText(); },250); });
-const keepForNew=()=>{ const keep={}; ['company','accent','logo','logoW','logoH','page','orient','legend','ids','by','lgTitle','lgNotes','lgLogo','lgDetails','lgAll'].forEach(k=>{ if(state.doc[k]!==undefined) keep[k]=state.doc[k]; }); return keep; };
+const keepForNew=()=>{ const keep={}; ['company','accent','logo','logoW','logoH','page','orient','legend','ids','by','lgTitle','lgNotes','lgLogo','lgDetails','lgAll'].forEach(k=>{ if(state.doc[k]!==undefined) keep[k]=state.doc[k]; }); if(!String(keep.company||'').trim()) delete keep.company; if(keep.accent==='#0e6e7a'&&ACCENT!=='#0e6e7a') delete keep.accent; return keep; }; // an empty company name falls back to the one a company edition presets
 guard($('pNew'),'New project',()=>{ blankProject(keepForNew()); renderProjects(); pMsg('Started a new, empty project. Company details and page settings were kept.'); $('pjName').focus(); });
 guard($('pOpen'),'Open file…',()=>$('pInput').click());
 $('pInput').addEventListener('change',()=>{
@@ -3595,6 +3597,9 @@ if(stored) state=stored;
 if(state.libBase&&(typeof state.libBase!=='object'||Array.isArray(state.libBase))) delete state.libBase;
 state.favs=Array.isArray(state.favs)?state.favs.filter(f=>f&&typeof f.g==='string'&&typeof f.k==='string').slice(0,300).map(f=>({g:f.g,k:f.k})):[];
 if(state.libBase) Object.keys(state.libBase).forEach(k=>{ if(typeof state.libBase[k]!=='string') delete state.libBase[k]; });
+(()=>{ const gk=new Set(GENERIC.map(d=>d.model||d.name)), seen=new Set(); let n=0; // generic devices that version 1.4.0 added a second time from a library file
+  state.lib.filter(g=>g.name==='Generic').forEach(g=>g.cats.forEach(c=>{ c.devs=c.devs.filter(x=>{ const k=x.model||x.name; if(!gk.has(k)) return true; if(seen.has(k)){ n++; return false; } seen.add(k); return true; }); }));
+  if(n){ state.lib.forEach(g=>{ if(g.name==='Generic') g.cats=g.cats.filter(c=>c.devs.length); }); persist(); } })();
 if(!state.libBase&&BAKED&&state.libStamp===BAKED.stamp) state.libBase=baseOf(BAKED.groups);
 if(stored&&BAKED) offerUpdate({stamp:BAKED.stamp,groups:BAKED.groups,retired:BAKED.retired});
 checkLibraryFile(!stored);
