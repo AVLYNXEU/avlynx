@@ -1,0 +1,4 @@
+# release files are compared byte for byte with their checksums
+index.html -text
+src/*.html -text
+SHA256SUMS.txt -text

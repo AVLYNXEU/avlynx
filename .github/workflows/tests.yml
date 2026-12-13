@@ -12,18 +12,19 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 20
+          fetch-depth: 0   # the release tags, for the test that updates from the previous release
+      - name: Versions
+        run: node --version && python3 --version
       - name: Install Playwright
         run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Release check (versions, checksum, public build)
-        run: python3 build/release-check.py --quick
+        run: python3 build/release-check.py --ci
       - name: Browser tests
         run: node tests/run-tests.mjs
