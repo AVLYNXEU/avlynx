@@ -93,6 +93,18 @@ python3 build/build.py
 
 The build adds the content security policy and embeds jsPDF, so that the finished file works offline.
 
+## Tests
+
+The automated tests open the editor in a browser and check the start, the example, every export format, project files, the device library, company library updates and the company edition. They run on every push to `main`. To run them yourself (Node.js 18 or newer, Python 3.8 or newer):
+
+```
+npm install --no-save playwright
+npx playwright install chromium
+node tests/run-tests.mjs
+```
+
+Before a release, `python3 build/release-check.py` also checks version numbers, checksums and the public build, and lists the remaining release steps.
+
 ## Contributing
 
 Suggestions and bug reports are welcome as issues. Changes to the official version are reviewed before they are merged.
