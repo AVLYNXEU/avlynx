@@ -11,7 +11,7 @@ AVLYNX stays one generic editor. A company can build its own edition from the sa
 | `EDITION` | `''` | Text shown next to the version, for example "Example Ltd edition" |
 | `COMPANY` | `''` | Company name pre-filled in new projects and used for file names |
 | `BAKED_LIBRARY` | `null` | A device library built into the file: `{stamp, groups, retired}` |
-| `FEATURES` | `{}` | Turn parts off: `{libraryManager: false, example: false, customDevice: false}` |
+| `FEATURES` | `{}` | Turn parts off: `{libraryManager: false, example: false, customDevice: false, feedback: false}` |
 | `ACCENT` | `'#0e6e7a'` | Accent colour for new projects, the legend and the PDF |
 
 A switched-off part is hidden in the interface. Hidden is not protected: anything that must stay private (prices, keys, an official library) belongs on a server, not in the file.
@@ -31,7 +31,7 @@ The editor publishes `window.AVLYNX`, a frozen object. Add-on scripts are placed
 | `cables()` | Every cable: `{sheet, type, signal, cable, len, room, roomQty}` |
 | `library()` | The device library (groups, categories, devices) |
 | `insertRoom(template)` | Draws a ready-made room, see below. Returns `{devices, links, missing}` |
-| `setExample(template)` | Uses a template as the example drawing |
+| `setExample(template)` | Uses a template in place of the Meeting room example |
 | `getExt(key)`, `setExt(key, value)` | Add-on data stored inside the project, so it is saved, exported and undone with it. Use one key per add-on |
 | `newProject()` | Starts an empty project |
 | `setCableCheck(fn)` | Judges cables, see below |

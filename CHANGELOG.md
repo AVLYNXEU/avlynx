@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 – 15 December 2026
+
+**Licence**
+- From this version, AVLYNX is published under the GNU Affero General Public License 3.0 (AGPL-3.0) instead of the MIT License. Using, hosting and building company editions stay free. Anyone who passes on a changed version, or offers it over a network, must make the changed source available under the same licence. Versions up to 1.4.1 remain available under the MIT License. About AVLYNX shows the licence and links to the source code. Contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**New**
+- Two examples: **More ▾ › Open an example…** and **Show an example** on the welcome message offer the meeting room and a lecture hall with AV over IP: 40 devices in six rooms on one A1 drawing, with cables between rooms shown as arrows. The lecture hall opens at a zoom where all connector names are readable.
+- **More ▾ › Send feedback** opens the feedback form on GitHub. Company editions can hide it with `--hide feedback`.
+
+**Fixes**
+- Control characters in a name or text (for example pasted from another program) made the PNG and SVG image export fail. They are left out of the image now.
+- A project with more than 50 sheets lost the sheets after the 50th when it was opened or the page was reloaded. A project can now have up to 200 sheets; adding more is refused with a message.
+- Names longer than a project file keeps (200 characters, notes 2000, group and category names 120) were accepted in the edit dialogs and shortened only after a reload. The fields now stop at the same length.
+
 ## 1.4.1 – 12 December 2026
 
 **Fixes**

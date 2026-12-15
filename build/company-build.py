@@ -8,7 +8,7 @@ Usage (all options are optional):
       --company "Example Ltd" \
       --library avlynx-library.json \
       --accent "#0e6e7a" \
-      --hide libraryManager,example,customDevice
+      --hide libraryManager,example,customDevice,feedback
 
 --input     The public release file: index.html from this repository or avlynx.html
             from a release. Default: index.html next to the build folder.
@@ -20,7 +20,7 @@ Usage (all options are optional):
             without a server.
 --accent    Accent colour for new projects, the legend and the PDF, as #rrggbb.
 --hide      Parts of the interface to hide, separated by commas:
-            libraryManager, example, customDevice. Hidden is not protected.
+            libraryManager, example, customDevice, feedback. Hidden is not protected.
 
 The script changes only the five build switches described in docs/EXTENSIONS.md.
 It uses no third-party packages.
@@ -28,7 +28,7 @@ It uses no third-party packages.
 import argparse, hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FEATURES = ('libraryManager', 'example', 'customDevice')
+FEATURES = ('libraryManager', 'example', 'customDevice', 'feedback')
 
 
 def fail(msg):

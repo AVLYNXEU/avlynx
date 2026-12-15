@@ -10,7 +10,9 @@ AVLYNX is a browser-based editor for AV system diagrams. Devices are placed from
 - **Offline:** download `avlynx.html` from the [latest release](https://github.com/avlynxeu/avlynx/releases/latest) and open it in a browser.
 - **News:** follow [AVLYNX on LinkedIn](https://www.linkedin.com/company/145449744/)
 
-AVLYNX is a single HTML file. It requires no installation, no server and no account, and it does not transmit drawings. Projects and the device library are stored in the browser.
+AVLYNX is a single HTML file. It requires no installation, no server and no account, and it does not transmit drawings. Projects and the device library are stored in the browser. It is free and open source under the GNU AGPL 3.0.
+
+New here? **Show an example** on the welcome message opens a meeting room or a complete lecture hall with AV over IP.
 
 ## Features
 
@@ -35,6 +37,7 @@ AVLYNX is a single HTML file. It requires no installation, no server and no acco
 - Details panel with the attributes of the selected device, cable or room
 - Find devices, cable IDs, rooms and texts on all sheets (Ctrl+F)
 - Check drawing: lists unconnected devices, devices without connectors and duplicate cable IDs, also before a PDF export
+- Two example projects to start from: a meeting room and a lecture hall with AV over IP on one A1 drawing
 
 **Documents**
 - PDF drawing with title block and legend in A1 to A4, Tabloid or Letter, landscape or portrait (also per sheet)
@@ -107,12 +110,14 @@ Before a release, `python3 build/release-check.py` also checks version numbers, 
 
 ## Contributing
 
-Suggestions and bug reports are welcome as issues. Changes to the official version are reviewed before they are merged.
+Suggestions and bug reports are welcome as issues; **More ▾ › Send feedback** in the editor opens the feedback form. Changes to the official version are reviewed before they are merged; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-AVLYNX is released under the [MIT License](LICENSE).
-Copyright (c) 2026 Timo Schönmeier.
+AVLYNX is free software under the [GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0-only), from version 1.5.0.
+Copyright (C) 2026 Timo Schönmeier.
+
+In short: you may use AVLYNX for any purpose, including commercial work, host it for your team and build company editions. If you pass on a changed version, or let others use a changed version over a network, you must make its source code available to them under the same licence. Because AVLYNX is a single HTML file, the file itself is its source code: keep the copyright and licence notice in it. Versions up to 1.4.1 remain available under the MIT License.
 
 The bundled library jsPDF and the fonts have their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

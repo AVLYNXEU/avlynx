@@ -115,7 +115,7 @@ await test('also works opened as a local file', async () => {
 
 let examplePage;
 await test('example project has devices and cables', async () => {
-  const p = await open(); await p.click('#wlExample'); await sleep(600);
+  const p = await open(); await p.click('#wlExample'); await sleep(250); await p.click('#exMeeting'); await sleep(600);
   const eqp = await p.evaluate(() => AVLYNX.equipment()), cab = await p.evaluate(() => AVLYNX.cables());
   assert(eqp.length >= 5, 'devices: ' + eqp.length); assert(cab.length >= 5, 'cables: ' + cab.length);
   examplePage = p;
@@ -193,6 +193,35 @@ await test('drawing: connect two ports with the mouse, the drawing lock blocks m
   eq(n1.x + ',' + n1.y, spl.x + ',' + spl.y, 'position of a locked device');
   await clean(p);
 });
+await test('examples: the lecture hall opens readable, with 40 devices on one A1 sheet', async () => {
+  const p = await open(); await p.click('#wlExample'); await sleep(250); await p.click('#exHall'); await sleep(900);
+  eq((await p.evaluate(() => AVLYNX.equipment())).length, 40, 'devices'); eq((await p.evaluate(() => AVLYNX.cables())).length, 54, 'cables');
+  eq((await p.evaluate(() => AVLYNX.cableIssues())).length, 0, 'cable issues'); eq((await p.evaluate(() => AVLYNX.doc())).page, 'a1', 'page size');
+  eq((await stored(p)).sheets.length, 1, 'sheets'); assert(!(await p.isVisible('#welcome')), 'welcome still open');
+  const k = await p.evaluate(() => { const t = document.querySelector('#cv g[transform]').getAttribute('transform'); return +(/scale\(([\d.]+)/.exec(t) || [])[1]; });
+  assert(k >= 0.3, 'opens at ' + k + ', below the zoom where connector names are shown');
+  await p.click('#moreBtn'); await sleep(150); assert(await p.isVisible('#fbBtn'), 'Send feedback is missing'); await p.keyboard.press('Escape');
+  await clean(p);
+});
+await test('control characters in names do not break the image exports', async () => {
+  const p = await open(); await p.click('#wlNew'); await sleep(300);
+  await p.evaluate(() => AVLYNX.insertRoom({ name: 'R\u0007', devices: [{ key: 'a', lib: 'Laptop', label: 'Lap\u0000top\u0007' }], links: [] })); await sleep(300);
+  for (const id of ['xSvg', 'xPng', 'xDrawio']) {
+    const f = await download(p, async () => { await p.click('#expBtn'); await sleep(200); await p.click('#' + id); });
+    if (id !== 'xPng') { const t = f.body.toString(); assert(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(t), id + ' contains control characters'); }
+    else assert(f.body.subarray(1, 4).toString() === 'PNG', 'PNG not written');
+    await p.keyboard.press('Escape'); await sleep(100);
+  }
+  await clean(p);
+});
+await test('a project with more than 50 sheets keeps all sheets', async () => {
+  const sheets = Array.from({ length: 60 }, (_, i) => ({ id: 's' + i, name: 'Sheet ' + (i + 1), nodes: [], edges: [], zones: [], texts: [] }));
+  const f = path.join(TMP, 'many-sheets.json'); fs.writeFileSync(f, JSON.stringify({ app: 'AVLYNX', type: 'project', version: 2, cur: 0, doc: {}, sheets }));
+  const p = await open(); await p.click('#wlNew'); await sleep(300); await p.click('#fileBtn'); await sleep(250);
+  const fc = p.waitForEvent('filechooser'); await p.click('#pOpen'); await (await fc).setFiles(f); await sleep(800);
+  eq((await stored(p)).sheets.length, 60, 'sheets after opening'); await p.reload(); await sleep(600); eq((await stored(p)).sheets.length, 60, 'sheets after a reload');
+  await clean(p);
+});
 await test('find: a device on another sheet is found', async () => {
   const p = await open(); await p.click('#wlNew'); await sleep(300);
   await p.locator('#sheetBar button', { hasText: '+ Sheet' }).click(); await sleep(300);
@@ -215,7 +244,7 @@ await test('PDF export checks the drawing first, then exports anyway', async () 
 // ---------- project files ----------
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 await test('project file with everything: title block, logo, rooms, two sheets, extension data', async () => {
-  const p = await open(); await p.click('#wlExample'); await sleep(500);
+  const p = await open(); await p.click('#wlExample'); await sleep(250); await p.click('#exMeeting'); await sleep(500);
   await p.evaluate(t => AVLYNX.insertRoom(t), ROOM); await p.evaluate(() => AVLYNX.setExt('test', { a: 1, b: [2, 3] }));
   await p.locator('#sheetBar button', { hasText: '+ Sheet' }).click(); await sleep(300);
   await p.evaluate(t => AVLYNX.insertRoom(t), { name: 'Second room', devices: [{ key: 'x', lib: 'Projector' }], links: [] });
@@ -249,7 +278,7 @@ await test('project file with everything: title block, logo, rooms, two sheets, 
   else await test('update from ' + prev + ': drawings, projects and libraries are kept', async () => {
     const old = execFileSync('git', ['-C', ROOT, 'show', prev + ':index.html']);
     put('/up/index.html', old); files.delete('/up/avlynx-library.json');
-    const p = await open(ORIGIN + '/up/'); await p.click('#wlExample'); await sleep(500);
+    const p = await open(ORIGIN + '/up/'); await p.click('#wlExample'); await sleep(500); // the previous release opens its example directly
     await p.evaluate(t => AVLYNX.insertRoom(t), ROOM); await sleep(200);
     await p.click('#fileBtn'); await sleep(250); await p.fill('#pjName', 'Kept project'); await p.click('#pSave'); await sleep(300); await p.click('#pClose'); await sleep(200);
     const snap = () => p.evaluate(() => JSON.stringify([AVLYNX.equipment(), AVLYNX.cables(), AVLYNX.rooms(), AVLYNX.doc()]));
@@ -266,7 +295,7 @@ await test('project file with everything: title block, logo, rooms, two sheets, 
 
 // ---------- phone ----------
 await test('phone: starts, example opens, a device can be selected by tapping', async () => {
-  const p = await open(URL, { mobile: true }); await p.tap('#wlExample'); await sleep(600);
+  const p = await open(URL, { mobile: true }); await p.tap('#wlExample'); await sleep(250); await p.tap('#exMeeting'); await sleep(600);
   assert(await p.isVisible('#moreBtn'), 'menu button not visible on a phone');
   const n = p.locator('[data-node]').first(); const bb = await n.boundingBox(); assert(bb, 'no device on screen');
   await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + 14); await sleep(400);
@@ -346,7 +375,7 @@ await test('company edition: --hide hides the parts, wrong options are refused',
   eq(r.status, 0, 'exit code (' + r.stderr.trim() + ')');
   put('/hidden/index.html', fs.readFileSync(out));
   const p = await open(ORIGIN + '/hidden/');
-  for (const id of ['#wlExample', '#mgrBtn', '#customBtn']) assert(!(await p.isVisible(id)), id + ' is still visible');
+  for (const id of ['#wlExample', '#mgrBtn', '#customBtn', '#fbBtn']) assert(!(await p.isVisible(id)), id + ' is still visible');
   for (const id of ['#wlNew', '#wlOpen']) assert(await p.isVisible(id), id + ' was hidden too');
   await p.click('#wlNew'); await sleep(300); for (const id of ['#zoneBtn', '#fileBtn', '#expBtn']) assert(await p.isVisible(id), id + ' was hidden too');
   await clean(p);

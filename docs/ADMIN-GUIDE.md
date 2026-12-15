@@ -2,7 +2,7 @@
 
 **Hosting AVLYNX in your organisation and maintaining your own device library**
 
-Version 1.4 · November 2026 · Also available as [PDF](AVLYNX-Administrator-Guide.pdf)
+Version 1.5 · December 2026 · Also available as [PDF](AVLYNX-Administrator-Guide.pdf)
 
 ---
 
@@ -355,7 +355,7 @@ avlynx-example.html 3f2a…
 | `--company` | Company name filled in on the title block of new projects, up to 120 characters. |
 | `--library` | A library file exported from AVLYNX. Its groups are built into the file. |
 | `--accent` | Accent colour for new projects, the legend and the PDF, as `#rrggbb`. |
-| `--hide` | Parts of the interface to hide, separated by commas: `libraryManager`, `example`, `customDevice`. |
+| `--hide` | Parts of the interface to hide, separated by commas: `libraryManager`, `example`, `customDevice`, `feedback` (the Send feedback item, which links to the public GitHub page). |
 
 Every option is optional. The script refuses files that are not release files, colours that are not `#rrggbb`, and unknown parts. Texts are stored so that they are always shown as plain text.
 
@@ -440,7 +440,7 @@ For support: AVLYNX uses these browser storage keys:
 
 | Component | Licence | Remarks |
 | --- | --- | --- |
-| AVLYNX | MIT | The editor itself |
+| AVLYNX | GNU AGPL 3.0 (versions up to 1.4.1: MIT) | The editor itself |
 | jsPDF 4.2.1 | MIT | PDF export. The copy in the file is identical to the npm package. |
 | Atkinson Hyperlegible, Atkinson Hyperlegible Mono | SIL Open Font License 1.1 | Fonts for text boxes. They contain no program code. |
 
@@ -462,7 +462,7 @@ Report security issues as a private security advisory in the GitHub repository (
 
 ## 11 Licence
 
-AVLYNX is published under the MIT licence. You may host it, use it commercially, build company editions and change the source. Keep the copyright and licence notice in every copy, including company editions. The bundled jsPDF and fonts keep their own licences (section 10.2).
+From version 1.5.0, AVLYNX is published under the GNU Affero General Public License 3.0 (AGPL-3.0). You may host it, use it commercially and build company editions. If you change the program and pass it on, or let others use the changed version over a network, its users must be able to get the changed source code under the same licence. Because AVLYNX is a single HTML file, the file itself is the source: keep the copyright and licence notice in it and do not obfuscate it. A company edition built with `company-build.py` stays one readable file, so its source code is in the file itself. Versions up to 1.4.1 remain available under the MIT licence. The bundled jsPDF and fonts keep their own licences (section 10.2).
 
 ---
 

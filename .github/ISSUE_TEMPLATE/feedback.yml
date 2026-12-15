@@ -1,0 +1,44 @@
+name: Feedback
+description: Ideas, problems, or something you missed while drawing
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking a minute. Short answers are fine. Please don't post customer names or confidential project details: this page is public.
+  - type: textarea
+    id: drew
+    attributes:
+      label: What did you draw?
+      description: For example a meeting room, a lecture hall, a control room or a live event.
+    validations:
+      required: false
+  - type: textarea
+    id: missing
+    attributes:
+      label: What was missing, or what got in the way?
+      description: A device, a connector type, an export, a step that took too long, anything.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: You are mainly …
+      options:
+        - AV integrator or installer
+        - Consultant or planner
+        - Manufacturer or distributor
+        - In-house AV or IT team
+        - Student or trainee
+        - Other
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown under More ▾ › About AVLYNX.
+      placeholder: "1.5.0"
+    validations:
+      required: false
